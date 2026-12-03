@@ -1,0 +1,34 @@
+spring:
+  application:
+    name: assetsphere
+  datasource:
+    url: ${DB_URL:jdbc:mysql://localhost:3009/assetsphere?createDatabaseIfNotExist=true&useSSL=false&allowPublicKeyRetrieval=true&serverTimezone=UTC}
+    username: ${DB_USER:assetsphere}
+    password: ${DB_PASSWORD:assetsphere}
+  jpa:
+    open-in-view: false
+    hibernate:
+      ddl-auto: validate
+    properties:
+      hibernate:
+        jdbc:
+          time_zone: UTC
+  flyway:
+    enabled: true
+  thymeleaf:
+    cache: false
+server:
+  port: ${PORT:8084}
+application:
+  security:
+    jwt:
+      secret-key: ${JWT_SECRET:QXNzZXRTcGhlcmUtZGV2ZWxvcG1lbnQtc2VjcmV0LXNpZ25pbmcta2V5LTEyMzQ1Njc4OTA=}
+      expiration: ${JWT_EXPIRATION:86400000}
+      refresh-expiration: ${JWT_REFRESH_EXPIRATION:2592000}
+    password-reset-expose-token: ${PASSWORD_RESET_EXPOSE_TOKEN:false}
+assetsphere:
+  timezone: ${ASSETSPHERE_TIMEZONE:America/New_York}
+  bootstrap:
+    username: ${BOOTSTRAP_ADMIN_USERNAME:admin}
+    password: ${BOOTSTRAP_ADMIN_PASSWORD:admin@123456789}
+    email: ${BOOTSTRAP_ADMIN_EMAIL:admin@assetsphere.com}

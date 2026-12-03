@@ -1,0 +1,11 @@
+# Local environment files; keep the safe example available to share
+.env
+.env.*
+!.env.example
+
+# Generated build output and local IDE settings
+target/
+.idea/
+
+# Logs
+*.log

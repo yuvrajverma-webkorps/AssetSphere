@@ -1,0 +1,227 @@
+<!doctype html>
+<html xmlns:sec="http://www.thymeleaf.org/extras/spring-security" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="utf-8">
+    <meta content="width=device-width,initial-scale=1" name="viewport">
+    <title>Administration · Webkorps AssetSphere</title>
+    <link rel="stylesheet" th:href="@{/css/app.css}">
+</head>
+<body>
+<div th:replace="~{fragments/nav :: sidebar}"></div>
+<main class="main">
+    <header class="top"><span>ORGANIZATION</span></header>
+    <h1>People & setup</h1>
+    <p class="muted">Maintain employees, departments, asset categories, users, roles and permissions.</p>
+    <div class="alert alert-success" th:if="${message}" th:text="${message}"></div>
+    <div class="alert alert-warning" th:if="${error}" th:text="${error}"></div>
+    <section class="panel"><h2>Employees</h2>
+        <form class="filter" method="post" th:action="@{/admin/employees}"><input th:name="${_csrf.parameterName}"
+                                                                                  th:value="${_csrf.token}"
+                                                                                  type="hidden"><input
+                class="form-control" name="employeeNumber" placeholder="Employee ID" required><input
+                class="form-control" name="fullName" placeholder="Full name" required><input class="form-control"
+                                                                                             name="email"
+                                                                                             placeholder="Email"
+                                                                                             type="email"><input
+                class="form-control" name="designation" placeholder="Designation"><select class="form-select"
+                                                                                          name="departmentId">
+            <option value="">Department</option>
+            <option th:each="d:${departments}" th:text="${d.name}" th:value="${d.id}"></option>
+        </select>
+            <button class="btn btn-primary">Add employee</button>
+        </form>
+        <div class="table-responsive">
+            <table class="table">
+                <tr>
+                    <th>Employee ID</th>
+                    <th>Name</th>
+                    <th>Email</th>
+                    <th>Designation</th>
+                    <th>Department</th>
+                    <th>Active</th>
+                </tr>
+                <tr th:each="e:${employees}">
+                    <td th:text="${e.employeeNumber}"></td>
+                    <td colspan="5">
+                        <form class="filter mb-0" method="post" th:action="@{/admin/employees/{id}(id=${e.id})}"><input
+                                th:name="${_csrf.parameterName}" th:value="${_csrf.token}" type="hidden"><input
+                                class="form-control" name="fullName" required th:value="${e.fullName}"><input
+                                class="form-control" name="email" th:value="${e.email}" type="email"><input
+                                class="form-control" name="designation" th:value="${e.designation}"><select
+                                class="form-select" name="departmentId">
+                            <option value="">No department</option>
+                            <option th:each="d:${departments}" th:selected="${d.id==e.departmentId}" th:text="${d.name}"
+                                    th:value="${d.id}"></option>
+                        </select>
+                            <button class="btn btn-sm btn-outline-primary">Save</button>
+                        </form>
+                        <span th:text="${e.active?'Active':'Inactive'}"></span>
+                        <form method="post" th:action="@{/admin/employees/{id}/toggle(id=${e.id})}"><input
+                                th:name="${_csrf.parameterName}"
+                                th:value="${_csrf.token}"
+                                type="hidden">
+                            <button class="btn btn-sm btn-outline-secondary">Toggle</button>
+                        </form>
+                    </td>
+                </tr>
+            </table>
+        </div>
+    </section>
+    <section class="panel"><h2>Departments</h2>
+        <form class="filter" method="post" th:action="@{/admin/departments}"><input th:name="${_csrf.parameterName}"
+                                                                                    th:value="${_csrf.token}"
+                                                                                    type="hidden"><input
+                class="form-control" name="name" placeholder="Department name" required><input class="form-control"
+                                                                                               name="description"
+                                                                                               placeholder="Description">
+            <button class="btn btn-primary">Add</button>
+        </form>
+        <div class="filter" th:each="d:${departments}">
+            <form class="filter mb-0" method="post" th:action="@{/admin/departments/{id}(id=${d.id})}"><input
+                    th:name="${_csrf.parameterName}" th:value="${_csrf.token}" type="hidden"><input class="form-control"
+                                                                                                    name="name"
+                                                                                                    required
+                                                                                                    th:value="${d.name}"><input
+                    class="form-control" name="description" th:value="${d.description}">
+                <button class="btn btn-sm btn-outline-primary">Save</button>
+            </form>
+            <span class="badge text-bg-light" th:text="${d.active?'Active':'Inactive'}"></span>
+            <form method="post" th:action="@{/admin/departments/{id}/toggle(id=${d.id})}"><input
+                    th:name="${_csrf.parameterName}"
+                    th:value="${_csrf.token}"
+                    type="hidden">
+                <button class="btn btn-sm btn-outline-secondary">Toggle</button>
+            </form>
+        </div>
+    </section>
+    <section class="panel"><h2>Asset categories</h2>
+        <form class="filter" method="post" th:action="@{/admin/categories}"><input th:name="${_csrf.parameterName}"
+                                                                                   th:value="${_csrf.token}"
+                                                                                   type="hidden"><input
+                class="form-control" name="name" placeholder="Category name" required><input class="form-control"
+                                                                                             name="description"
+                                                                                             placeholder="Description">
+            <button class="btn btn-primary">Add</button>
+        </form>
+        <div class="filter" th:each="c:${categories}">
+            <form class="filter mb-0" method="post" th:action="@{/admin/categories/{id}(id=${c.id})}"><input
+                    th:name="${_csrf.parameterName}" th:value="${_csrf.token}" type="hidden"><input class="form-control"
+                                                                                                    name="name"
+                                                                                                    required
+                                                                                                    th:value="${c.name}"><input
+                    class="form-control" name="description" th:value="${c.description}">
+                <button class="btn btn-sm btn-outline-primary">Save</button>
+            </form>
+            <span class="badge text-bg-light" th:text="${c.active?'Active':'Inactive'}"></span>
+            <form method="post" th:action="@{/admin/categories/{id}/toggle(id=${c.id})}"><input
+                    th:name="${_csrf.parameterName}"
+                    th:value="${_csrf.token}"
+                    type="hidden">
+                <button class="btn btn-sm btn-outline-secondary">Toggle</button>
+            </form>
+        </div>
+    </section>
+    <section class="panel" sec:authorize="hasRole('SUPER_ADMIN')"><h2>Role definitions & permission grants</h2>
+        <form class="formgrid" method="post" th:action="@{/admin/roles}"><input th:name="${_csrf.parameterName}"
+                                                                                th:value="${_csrf.token}"
+                                                                                type="hidden"><label>Role
+            name<input class="form-control" name="name" pattern="[A-Z][A-Z0-9_]{2,79}" placeholder="ASSET_AUDITOR"
+                       required></label><label>Description<input class="form-control"
+                                                                 name="description"></label><label>Permissions<select
+                class="form-select" multiple name="permissions">
+            <option th:each="p:${permissions}" th:text="${p}" th:value="${p}"></option>
+        </select></label>
+            <button class="btn btn-primary">Save role</button>
+        </form>
+        <table class="table mt-3">
+            <tr>
+                <th>Role</th>
+                <th>Description</th>
+                <th>Permissions</th>
+            </tr>
+            <tr th:each="r:${roles}">
+                <td th:text="${r.name}"></td>
+                <td th:text="${r.description}"></td>
+                <td><span th:if="${r.name=='SUPER_ADMIN'}">Full system access (protected)</span>
+                    <form class="role-permissions" method="post" th:action="@{/admin/roles}"
+                          th:if="${r.name!='SUPER_ADMIN'}"><input th:name="${_csrf.parameterName}"
+                                                                  th:value="${_csrf.token}"
+                                                                  type="hidden"><input name="name" th:value="${r.name}"
+                                                                                       type="hidden"><input
+                            aria-label="Role description" class="form-control form-control-sm" name="description"
+                            th:value="${r.description}"><select aria-label="Role permissions"
+                                                                class="form-select form-select-sm"
+                                                                multiple name="permissions">
+                        <option th:each="p:${permissions}" th:selected="${r.permissions.contains(p)}" th:text="${p}"
+                                th:value="${p}"></option>
+                    </select>
+                        <button class="btn btn-sm btn-outline-primary">Save permissions</button>
+                    </form>
+                </td>
+            </tr>
+        </table>
+    </section>
+    <section class="panel" sec:authorize="hasRole('SUPER_ADMIN')"><h2>User accounts</h2>
+        <form class="formgrid" method="post" th:action="@{/admin/users}"><input th:name="${_csrf.parameterName}"
+                                                                                th:value="${_csrf.token}"
+                                                                                type="hidden"><label>Username<input
+                class="form-control" name="username" required></label><label>Email<input class="form-control"
+                                                                                         name="email" required
+                                                                                         type="email"></label><label>Initial
+            password (12+ characters)<input class="form-control" minlength="12" name="password" required
+                                            type="password"></label><label>Roles<select class="form-select" multiple
+                                                                                        name="roles" required>
+            <option th:each="r:${roles}" th:text="${r.name}" th:value="${r.name}"></option>
+        </select></label>
+            <div>
+                <button class="btn btn-primary">Create user</button>
+            </div>
+        </form>
+        <div class="table-responsive mt-3">
+            <table class="table">
+                <tr>
+                    <th>Username</th>
+                    <th>Email</th>
+                    <th>Current roles</th>
+                    <th>Status</th>
+                    <th>Actions</th>
+                </tr>
+                <tr th:each="u:${users}">
+                    <td th:text="${u.username}"></td>
+                    <td th:text="${u.email}"></td>
+                    <td th:text="${u.roles}"></td>
+                    <td th:text="${u.active?'Active':'Disabled'}"></td>
+                    <td>
+                        <form class="d-flex gap-1 mb-2" method="post"
+                              th:action="@{/admin/users/{id}/roles(id=${u.id})}"><input th:name="${_csrf.parameterName}"
+                                                                                        th:value="${_csrf.token}"
+                                                                                        type="hidden"><select
+                                class="form-select form-select-sm" multiple name="roles" required>
+                            <option th:each="r:${roles}" th:selected="${u.roles.contains(r.name)}" th:text="${r.name}"
+                                    th:value="${r.name}"></option>
+                        </select>
+                            <button class="btn btn-sm btn-outline-primary">Save roles</button>
+                        </form>
+                        <form class="d-flex gap-1 mb-2" method="post"
+                              th:action="@{/admin/users/{id}/password(id=${u.id})}"><input
+                                th:name="${_csrf.parameterName}" th:value="${_csrf.token}"
+                                type="hidden"><input
+                                class="form-control form-control-sm" minlength="12" name="password"
+                                placeholder="New password (12+ chars)"
+                                required type="password">
+                            <button class="btn btn-sm btn-outline-primary">Reset password</button>
+                        </form>
+                        <form method="post" th:action="@{/admin/users/{id}/toggle(id=${u.id})}"><input
+                                th:name="${_csrf.parameterName}"
+                                th:value="${_csrf.token}"
+                                type="hidden">
+                            <button class="btn btn-sm btn-outline-secondary">Enable / disable</button>
+                        </form>
+                    </td>
+                </tr>
+            </table>
+        </div>
+    </section>
+</main>
+</body>
+</html>

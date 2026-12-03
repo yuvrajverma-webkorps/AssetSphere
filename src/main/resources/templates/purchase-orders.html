@@ -1,0 +1,38 @@
+<!doctype html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="utf-8">
+    <meta content="width=device-width,initial-scale=1" name="viewport">
+    <title>Purchase orders · Webkorps AssetSphere</title>
+    <link rel="stylesheet" th:href="@{/css/app.css}">
+</head>
+<body>
+<div th:replace="~{fragments/nav :: sidebar}"></div>
+<main class="main">
+    <header class="top"><span>PROCUREMENT</span><a href="/procurement">Purchase requests</a></header>
+    <h1>Purchase orders</h1>
+    <p class="muted">Orders are created when Finance approves a purchase request and are closed when assets are
+        received.</p>
+    <section class="panel">
+        <table class="table">
+            <tr>
+                <th>Order</th>
+                <th>Request ID</th>
+                <th>Vendor</th>
+                <th>Ordered</th>
+                <th>Received</th>
+                <th>Status</th>
+            </tr>
+            <tr th:each="o:${orders}">
+                <td th:text="${o.orderNumber}"></td>
+                <td th:text="${o.requestId}"></td>
+                <td th:text="${o.vendor}"></td>
+                <td th:text="${o.orderedAt}"></td>
+                <td th:text="${o.receivedAt}"></td>
+                <td th:text="${o.status}"></td>
+            </tr>
+        </table>
+        <p class="muted" th:if="${#lists.isEmpty(orders)}">No purchase orders yet.</p></section>
+</main>
+</body>
+</html>

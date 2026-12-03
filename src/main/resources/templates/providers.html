@@ -1,0 +1,88 @@
+<!doctype html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="utf-8">
+    <meta content="width=device-width,initial-scale=1" name="viewport">
+    <title>Providers · Webkorps AssetSphere</title>
+    <link rel="stylesheet" th:href="@{/css/app.css}">
+</head>
+<body>
+<div th:replace="~{fragments/nav :: sidebar}"></div>
+<main class="main">
+    <header class="top">
+        <div><span class="eyebrow">DIRECTORY</span>
+            <h1>Providers</h1></div>
+        <div class="top-actions"><span class="user-avatar">WK</span><span class="user-label">Webkorps</span></div>
+    </header>
+    <p class="page-intro">Keep supplier contacts and service providers in one place.</p>
+    <div class="alert alert-success" th:if="${message}" th:text="${message}"></div>
+    <section class="panel">
+        <div class="panel-heading">
+            <div><h2>Add a provider</h2>
+                <p>Vendor, warranty and maintenance contact details.</p></div>
+        </div>
+        <form class="form-grid" method="post" th:action="@{/providers}" th:object="${vendor}"><input
+                th:name="${_csrf.parameterName}"
+                th:value="${_csrf.token}"
+                type="hidden"><label>Company
+            name<input class="control" required th:field="*{name}"></label><label>Contact person<input class="control"
+                                                                                                       th:field="*{contactName}"></label><label>Email<input
+                class="control" th:field="*{email}" type="email"></label><label>Phone<input class="control"
+                                                                                            th:field="*{phone}"></label><label
+                class="span-two">Address<input class="control" th:field="*{address}"></label>
+            <div class="span-two">
+                <button class="button button-primary">Save provider <span>→</span></button>
+            </div>
+        </form>
+    </section>
+    <section class="panel">
+        <div class="panel-heading">
+            <div><h2>Provider directory</h2>
+                <p th:text="|${#lists.size(vendors)} registered providers|"></p></div>
+            <span class="panel-icon">↗</span></div>
+        <div class="table-wrap">
+            <table class="data-table">
+                <thead>
+                <tr>
+                    <th>Provider</th>
+                    <th>Contact</th>
+                    <th>Email / phone</th>
+                    <th>Address</th>
+                    <th>Status</th>
+                    <th>Actions</th>
+                </tr>
+                </thead>
+                <tbody>
+                <tr th:each="v:${vendors}">
+                    <td colspan="6">
+                        <form class="provider-row" method="post" th:action="@{/providers/{id}(id=${v.id})}"><input
+                                th:name="${_csrf.parameterName}" th:value="${_csrf.token}" type="hidden"><input
+                                aria-label="Provider name" class="control" name="name" required
+                                th:value="${v.name}"><input aria-label="Contact name" class="control" name="contactName"
+                                                            th:value="${v.contactName}">
+                            <div><input aria-label="Email" class="control" name="email" th:value="${v.email}"
+                                        type="email"><input aria-label="Phone" class="control mt-1"
+                                                            name="phone" th:value="${v.phone}"></div>
+                            <input aria-label="Address" class="control" name="address" th:value="${v.address}"><span
+                                    th:class="${v.active?'status status-active':'status status-muted'}"
+                                    th:text="${v.active?'Active':'Inactive'}"></span>
+                            <div class="row-actions">
+                                <button class="button button-small button-outline">Save</button>
+                            </div>
+                        </form>
+                        <form class="inline-action" method="post" th:action="@{/providers/{id}/toggle(id=${v.id})}">
+                            <input th:name="${_csrf.parameterName}" th:value="${_csrf.token}" type="hidden">
+                            <button class="text-button" th:text="${v.active?'Deactivate':'Reactivate'}"></button>
+                        </form>
+                    </td>
+                </tr>
+                <tr th:if="${#lists.isEmpty(vendors)}">
+                    <td class="empty-state" colspan="6">No providers yet. Add your first supplier above.</td>
+                </tr>
+                </tbody>
+            </table>
+        </div>
+    </section>
+</main>
+</body>
+</html>

@@ -1,0 +1,51 @@
+<!doctype html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="utf-8">
+    <meta content="width=device-width,initial-scale=1" name="viewport">
+    <title>Reports · Webkorps AssetSphere</title>
+    <link rel="stylesheet" th:href="@{/css/app.css}">
+</head>
+<body>
+<div th:replace="~{fragments/nav :: sidebar}"></div>
+<main class="main">
+    <header class="top"><span>INSIGHTS</span>
+        <div class="d-flex gap-2"><a class="btn btn-outline-primary" href="/export/assets.csv">Inventory CSV</a><a
+                class="btn btn-outline-primary" href="/export/assets.pdf">Inventory PDF</a></div>
+    </header>
+    <h1>Reports & analytics</h1>
+    <p class="muted">Current inventory totals and purchase-cost register. For straight-line book values, open the
+        depreciation report.</p>
+    <section class="cards">
+        <article><span>Total assets</span><strong th:text="${stats.total}"></strong></article>
+        <article><span>Available</span><strong th:text="${stats.available}"></strong></article>
+        <article><span>Retired</span><strong th:text="${stats.retired}"></strong></article>
+        <article><span>Disposed</span><strong th:text="${stats.disposed}"></strong></article>
+    </section>
+    <section class="panel table-responsive">
+        <table class="table">
+            <thead>
+            <tr>
+                <th>Tag</th>
+                <th>Name</th>
+                <th>Category</th>
+                <th>Status</th>
+                <th>Purchase cost</th>
+                <th>Warranty end</th>
+            </tr>
+            </thead>
+            <tbody>
+            <tr th:each="a:${assets}">
+                <td th:text="${a.assetTag}"></td>
+                <td th:text="${a.name}"></td>
+                <td th:text="${a.category}"></td>
+                <td th:text="${a.status}"></td>
+                <td th:text="${a.purchasePrice}"></td>
+                <td th:text="${a.warrantyEnd}"></td>
+            </tr>
+            </tbody>
+        </table>
+    </section>
+    <a class="btn btn-primary" href="/depreciation">Open depreciation report</a></main>
+</body>
+</html>

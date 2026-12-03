@@ -1,0 +1,66 @@
+<!doctype html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="utf-8">
+    <meta content="width=device-width,initial-scale=1" name="viewport">
+    <title>Procurement · Webkorps AssetSphere</title>
+    <link rel="stylesheet" th:href="@{/css/app.css}">
+</head>
+<body>
+<div th:replace="~{fragments/nav :: sidebar}"></div>
+<main class="main">
+    <header class="top"><span>PROCUREMENT</span><a href="/purchase-orders">Purchase orders</a></header>
+    <h1>Purchase requests</h1>
+    <p class="muted">Submit requests, record finance decisions, then receive approved equipment into inventory.</p>
+    <div class="alert alert-warning" th:if="${error}" th:text="${error}"></div>
+    <div class="alert alert-success" th:if="${message}" th:text="${message}"></div>
+    <section class="panel"><h2>New request</h2>
+        <form class="filter" method="post" th:action="@{/procurement}" th:object="${request}"><input
+                th:name="${_csrf.parameterName}"
+                th:value="${_csrf.token}"
+                type="hidden"><input
+                class="form-control" placeholder="What do you need?" required th:field="*{description}"><input
+                class="form-control" placeholder="Vendor" th:field="*{vendor}"><input class="form-control" min="1"
+                                                                                      th:field="*{quantity}"
+                                                                                      type="number"><input
+                class="form-control" min="0" placeholder="Total estimated cost" step="0.01" th:field="*{estimatedCost}"
+                type="number">
+            <button class="btn btn-primary">Submit request</button>
+        </form>
+    </section>
+    <section class="panel"><h2>Request queue</h2>
+        <div class="border-bottom py-3" th:each="p:${requests}"><b th:text="${p.description}"></b> <span
+                class="badge text-bg-light" th:text="${p.status}"></span>
+            <p class="muted mb-2"
+               th:text="${p.vendor+' · quantity '+p.quantity+' · '+p.estimatedCost+' · requested by '+p.requestedBy}"></p>
+            <div class="d-flex gap-2" th:if="${p.status=='PENDING' and canApprove}">
+                <form method="post" th:action="@{/procurement/{id}/decision(id=${p.id})}"><input
+                        th:name="${_csrf.parameterName}"
+                        th:value="${_csrf.token}"
+                        type="hidden"><input
+                        name="approve" type="hidden" value="true">
+                    <button class="btn btn-sm btn-success">Approve</button>
+                </form>
+                <form method="post" th:action="@{/procurement/{id}/decision(id=${p.id})}"><input
+                        th:name="${_csrf.parameterName}"
+                        th:value="${_csrf.token}"
+                        type="hidden"><input
+                        name="approve" type="hidden" value="false">
+                    <button class="btn btn-sm btn-outline-danger">Reject</button>
+                </form>
+            </div>
+            <form class="filter" method="post"
+                  th:action="@{/procurement/{id}/receive(id=${p.id})}" th:if="${p.status=='APPROVED' and canReceive}">
+                <input th:name="${_csrf.parameterName}" th:value="${_csrf.token}"
+                       type="hidden"><input class="form-control"
+                                            name="category"
+                                            placeholder="Asset category"
+                                            required><input
+                    class="form-control" name="location" placeholder="Location">
+                <button class="btn btn-sm btn-primary">Receive into inventory</button>
+            </form>
+        </div>
+    </section>
+</main>
+</body>
+</html>

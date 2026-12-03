@@ -1,0 +1,52 @@
+<!doctype html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="utf-8">
+    <meta content="width=device-width,initial-scale=1" name="viewport">
+    <title>Create account · Webkorps AssetSphere</title>
+    <link rel="stylesheet" th:href="@{/css/app.css}">
+</head>
+<body class="auth-page">
+<section class="auth-story"><a class="wordmark" href="/login"><span class="logo-mark">W</span><span>WEBKORPS</span></a>
+    <div class="story-copy"><span class="eyebrow">A BETTER WAY TO STAY ORGANIZED</span>
+        <h1>Your work.<br><em>All in view.</em></h1>
+        <p>Join your organization’s asset workspace and keep your equipment history close.</p>
+        <div class="story-art"><span class="orbit orbit-one"></span><span class="orbit orbit-two"></span><span
+                class="art-core">W</span><span class="art-card card-a">Employee access <b>Ready</b></span><span
+                class="art-card card-b">Asset history <b>Yours</b></span></div>
+    </div>
+    <small class="auth-foot">Webkorps · Webkorps AssetSphere</small></section>
+<section class="auth-form-side">
+    <form class="auth-form register-form" id="registerForm" method="post" th:action="@{/register}"
+          th:object="${form}"><span
+            class="eyebrow">GET STARTED</span>
+        <h2>Create your account</h2>
+        <p class="subcopy">Register with your company details. Your access will be set to Employee.</p>
+        <div class="alert alert-danger" hidden id="registerError"></div>
+        <div class="alert alert-danger" th:if="${registrationError}" th:text="${registrationError}"></div>
+        <label>Full name<input autocomplete="name" class="control" required th:field="*{fullName}"><small
+                th:errors="*{fullName}"></small></label>
+        <div class="auth-grid"><label>Employee ID<input class="control" required th:field="*{employeeNumber}"><small
+                th:errors="*{employeeNumber}"></small></label><label>Department<select class="control"
+                                                                                       th:field="*{departmentId}">
+            <option value="">Choose later</option>
+            <option th:each="d:${departments}" th:text="${d.name}" th:value="${d.id}"></option>
+        </select></label></div>
+        <label>Work email<input autocomplete="email" class="control" required th:field="*{email}" type="email"><small
+                th:errors="*{email}"></small></label><label>Username<input autocomplete="username" class="control"
+                                                                           required th:field="*{username}"><small
+                th:errors="*{username}"></small></label>
+        <div class="auth-grid"><label>Password<input autocomplete="new-password" class="control" minlength="12"
+                                                     required th:field="*{password}" type="password"><small>Use at
+            least 12 characters.</small><small th:errors="*{password}"></small></label><label>Confirm password<input
+                autocomplete="new-password" class="control" required th:field="*{confirmPassword}"
+                type="password"></label></div>
+        <input th:name="${_csrf.parameterName}" th:value="${_csrf.token}" type="hidden">
+        <button class="button button-primary button-wide">Create account <span>→</span></button>
+        <p class="auth-switch">Already have an account? <a href="/login">Sign in</a></p></form>
+</section>
+<script defer src="/js/api.js"></script>
+<script defer src="/js/app.js"></script>
+</body>
+</html>
+

@@ -1,0 +1,69 @@
+<!doctype html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="utf-8">
+    <meta content="width=device-width,initial-scale=1" name="viewport">
+    <title>Maintenance · Webkorps AssetSphere</title>
+    <link rel="stylesheet" th:href="@{/css/app.css}">
+</head>
+<body>
+<div th:replace="~{fragments/nav :: sidebar}"></div>
+<main class="main">
+    <header class="top"><span>ASSET CARE</span></header>
+    <h1>Maintenance</h1>
+    <p class="muted">Schedule service, track repair costs, and close work when equipment is ready.</p>
+    <div class="alert alert-warning" th:if="${error}" th:text="${error}"></div>
+    <div class="alert alert-success" th:if="${message}" th:text="${message}"></div>
+    <section class="panel"><h2>Schedule maintenance</h2>
+        <form class="filter" method="post" th:action="@{/maintenance}" th:object="${record}"><input
+                th:name="${_csrf.parameterName}"
+                th:value="${_csrf.token}"
+                type="hidden"><select
+                class="form-select" required th:field="*{assetId}">
+            <option value="">Asset</option>
+            <option th:each="a:${assets}" th:text="${a.assetTag+' · '+a.name}" th:value="${a.id}"></option>
+        </select><select class="form-select" th:field="*{maintenanceType}">
+            <option value="REPAIR">REPAIR</option>
+            <option value="PREVENTIVE">PREVENTIVE</option>
+            <option value="INSPECTION">INSPECTION</option>
+        </select><input class="form-control" th:field="*{scheduledDate}" type="date"><input class="form-control"
+                                                                                            placeholder="Service provider"
+                                                                                            th:field="*{serviceProvider}"><input
+                class="form-control" min="0" placeholder="Cost" step="0.01" th:field="*{cost}" type="number"><input
+                class="form-control" placeholder="Description" th:field="*{description}">
+            <button class="btn btn-primary">Schedule</button>
+        </form>
+    </section>
+    <section class="panel"><h2>Service history</h2>
+        <table class="table">
+            <tr>
+                <th>Asset ID</th>
+                <th>Type</th>
+                <th>Provider</th>
+                <th>Scheduled</th>
+                <th>Completed</th>
+                <th>Cost</th>
+                <th>Status</th>
+                <th></th>
+            </tr>
+            <tr th:each="r:${records}">
+                <td th:text="${r.assetId}"></td>
+                <td th:text="${r.maintenanceType}"></td>
+                <td th:text="${r.serviceProvider}"></td>
+                <td th:text="${r.scheduledDate}"></td>
+                <td th:text="${r.completedDate}"></td>
+                <td th:text="${r.cost}"></td>
+                <td th:text="${r.status}"></td>
+                <td>
+                    <form method="post" th:action="@{/maintenance/{id}/complete(id=${r.id})}"
+                          th:if="${r.status!='COMPLETED'}"><input th:name="${_csrf.parameterName}"
+                                                                  th:value="${_csrf.token}" type="hidden">
+                        <button class="btn btn-sm btn-outline-primary">Mark complete</button>
+                    </form>
+                </td>
+            </tr>
+        </table>
+    </section>
+</main>
+</body>
+</html>

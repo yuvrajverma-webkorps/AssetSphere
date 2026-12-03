@@ -1,0 +1,47 @@
+<!doctype html>
+<html xmlns:sec="http://www.thymeleaf.org/extras/spring-security" xmlns:th="http://www.thymeleaf.org">
+<body>
+<aside class="sidebar" th:fragment="sidebar"><a class="wordmark sidebar-brand" href="/"><span class="logo-mark">W</span><span>WEBKORPS<small>ASSETSPHERE</small></span></a>
+    <div class="sidebar-caption">WORKSPACE</div>
+    <nav class="side-nav"><a class="nav-link" href="/"><span>⌂</span>Overview</a><a
+            class="nav-link"
+            href="/assets"
+            sec:authorize="hasAnyRole('SUPER_ADMIN','IT_ADMIN','ASSET_MANAGER','IT_SUPPORT','FINANCE_ADMIN')"><span>▦</span>Asset
+        inventory</a><a
+            class="nav-link" href="/allocations"
+            sec:authorize="hasAnyRole('SUPER_ADMIN','IT_ADMIN','ASSET_MANAGER')"><span>⇄</span>Allocations</a><a
+            class="nav-link" href="/my-assets"
+            sec:authorize="hasRole('EMPLOYEE')"><span>▣</span>My assets</a><a
+            class="nav-link" href="/maintenance"
+            sec:authorize="hasAnyRole('SUPER_ADMIN','IT_SUPPORT','IT_ADMIN')"><span>⚙</span>Maintenance</a><a
+            class="nav-link"
+            href="/licenses" sec:authorize="hasAnyRole('SUPER_ADMIN','IT_ADMIN')"><span>▤</span>Software
+        licenses</a><a class="nav-link"
+                       href="/procurement"
+                       sec:authorize="hasAnyRole('SUPER_ADMIN','FINANCE_ADMIN','IT_ADMIN','EMPLOYEE')"><span>↗</span>Procurement</a><a
+            class="nav-link" href="/purchase-orders"
+            sec:authorize="hasAnyRole('SUPER_ADMIN','FINANCE_ADMIN','IT_ADMIN','ASSET_MANAGER')"><span>▧</span>Purchase
+        orders</a><a
+            class="nav-link" href="/disposals"
+            sec:authorize="hasAnyRole('SUPER_ADMIN','IT_ADMIN','ASSET_MANAGER','FINANCE_ADMIN')"><span>♲</span>Disposals</a><a
+            class="nav-link" href="/providers"
+            sec:authorize="hasAnyRole('SUPER_ADMIN','IT_ADMIN','FINANCE_ADMIN')"><span>◇</span>Providers</a></nav>
+    <div class="sidebar-caption">MANAGE</div>
+    <nav class="side-nav"><a class="nav-link" href="/admin"
+                             sec:authorize="hasAnyRole('SUPER_ADMIN','IT_ADMIN')"><span>♙</span>People & access</a><a
+            class="nav-link" href="/depreciation"
+            sec:authorize="hasAnyRole('SUPER_ADMIN','FINANCE_ADMIN')"><span>▥</span>Depreciation</a><a
+            class="nav-link" href="/reports" sec:authorize="hasAnyRole('SUPER_ADMIN','IT_ADMIN','FINANCE_ADMIN')"><span>◷</span>Reports</a><a
+            class="nav-link" href="/notifications"
+            sec:authorize="hasAnyRole('SUPER_ADMIN','IT_ADMIN','FINANCE_ADMIN','IT_SUPPORT')"><span>♧</span>Notifications
+        & audit</a></nav>
+    <div class="sidebar-bottom">
+        <div class="sidebar-company"><span
+                class="company-avatar">W</span><span><b>Webkorps</b><small>Asset operations</small></span></div>
+        <input th:name="${_csrf.parameterName}" th:value="${_csrf.token}" type="hidden">
+        <button class="logout" id="logoutButton"><span>↪</span> Sign out</button>
+    </div>
+    <script src="/js/app.js"></script>
+</aside>
+</body>
+</html>

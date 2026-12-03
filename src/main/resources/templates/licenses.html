@@ -1,0 +1,85 @@
+<!doctype html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="utf-8">
+    <meta content="width=device-width,initial-scale=1" name="viewport">
+    <title>Software licenses · Webkorps AssetSphere</title>
+    <link rel="stylesheet" th:href="@{/css/app.css}">
+</head>
+<body>
+<div th:replace="~{fragments/nav :: sidebar}"></div>
+<main class="main">
+    <header class="top"><span>SOFTWARE</span></header>
+    <h1>Software licenses</h1>
+    <p class="muted">Track seat capacity, assignments and renewal dates.</p>
+    <div class="alert alert-warning" th:if="${error}" th:text="${error}"></div>
+    <div class="alert alert-success" th:if="${message}" th:text="${message}"></div>
+    <section class="panel"><h2>Add license</h2>
+        <form class="filter" method="post" th:action="@{/licenses}" th:object="${license}"><input
+                th:name="${_csrf.parameterName}"
+                th:value="${_csrf.token}"
+                type="hidden"><input
+                class="form-control" placeholder="Software name" required th:field="*{softwareName}"><input
+                class="form-control" placeholder="Vendor" th:field="*{vendor}"><input class="form-control"
+                                                                                      placeholder="Key reference (never secret key)"
+                                                                                      th:field="*{licenseKeyRef}"><input
+                class="form-control" min="1" placeholder="Seats" required th:field="*{totalSeats}" type="number"><input
+                class="form-control" th:field="*{expiryDate}" type="date">
+            <button class="btn btn-primary">Save</button>
+        </form>
+    </section>
+    <section class="panel"><h2>License allocation</h2>
+        <form class="filter" method="post" th:action="@{/licenses/assign}" th:object="${assignment}"><input
+                th:name="${_csrf.parameterName}" th:value="${_csrf.token}" type="hidden"><select class="form-select"
+                                                                                                 required
+                                                                                                 th:field="*{licenseId}">
+            <option value="">License</option>
+            <option th:each="l:${licenses}" th:text="${l.softwareName+' · '+(l.totalSeats-l.usedSeats)+' seats free'}"
+                    th:value="${l.id}"></option>
+        </select><input class="form-control" placeholder="Employee name" required th:field="*{employeeName}"><input
+                class="form-control" placeholder="Employee ID" required th:field="*{employeeId}">
+            <button class="btn btn-primary">Assign seat</button>
+        </form>
+    </section>
+    <section class="panel"><h2>License register</h2>
+        <table class="table">
+            <tr>
+                <th>Software</th>
+                <th>Vendor</th>
+                <th>Seat use</th>
+                <th>Expiry</th>
+            </tr>
+            <tr th:each="l:${licenses}">
+                <td th:text="${l.softwareName}"></td>
+                <td th:text="${l.vendor}"></td>
+                <td th:text="${l.usedSeats+' / '+l.totalSeats}"></td>
+                <td th:text="${l.expiryDate}"></td>
+            </tr>
+        </table>
+        <h2 class="mt-4">Assignments</h2>
+        <table class="table">
+            <tr>
+                <th>Employee</th>
+                <th>ID</th>
+                <th>License</th>
+                <th>Assigned</th>
+                <th></th>
+            </tr>
+            <tr th:each="a:${assignments}">
+                <td th:text="${a.employeeName}"></td>
+                <td th:text="${a.employeeId}"></td>
+                <td th:text="${a.licenseId}"></td>
+                <td th:text="${a.assignedOn}"></td>
+                <td>
+                    <form method="post" th:action="@{/licenses/assignments/{id}/release(id=${a.id})}"
+                          th:if="${a.releasedOn==null}"><input th:name="${_csrf.parameterName}"
+                                                               th:value="${_csrf.token}" type="hidden">
+                        <button class="btn btn-sm btn-outline-primary">Release</button>
+                    </form>
+                    <span th:if="${a.releasedOn!=null}" th:text="${a.releasedOn}"></span></td>
+            </tr>
+        </table>
+    </section>
+</main>
+</body>
+</html>

@@ -1,0 +1,67 @@
+<!doctype html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="utf-8">
+    <meta content="width=device-width,initial-scale=1" name="viewport">
+    <title>Asset disposal · Webkorps AssetSphere</title>
+    <link rel="stylesheet" th:href="@{/css/app.css}">
+</head>
+<body>
+<div th:replace="~{fragments/nav :: sidebar}"></div>
+<main class="main">
+    <header class="top"><span>ASSET LIFECYCLE</span></header>
+    <h1>Disposal approvals</h1>
+    <p class="muted">Disposal starts with retired assets and requires a finance or super admin decision.</p>
+    <div class="alert alert-warning" th:if="${error}" th:text="${error}"></div>
+    <div class="alert alert-success" th:if="${message}" th:text="${message}"></div>
+    <section class="panel" th:if="${canRequestDisposal}"><h2>Request disposal</h2>
+        <form class="filter" method="post" th:action="@{/disposals}" th:object="${disposal}"><input
+                th:name="${_csrf.parameterName}"
+                th:value="${_csrf.token}"
+                type="hidden"><select
+                class="form-select" required th:field="*{assetId}">
+            <option value="">Retired asset</option>
+            <option th:each="a:${retired}" th:text="${a.assetTag+' · '+a.name}" th:value="${a.id}"></option>
+        </select><input class="form-control" placeholder="Reason" th:field="*{reason}"><input class="form-control"
+                                                                                              placeholder="Method"
+                                                                                              th:field="*{method}"><input
+                class="form-control" th:field="*{disposalDate}" type="date"><input class="form-control" min="0"
+                                                                                   placeholder="Recovery value"
+                                                                                   step="0.01"
+                                                                                   th:field="*{recoveryValue}"
+                                                                                   type="number">
+            <button class="btn btn-primary">Submit for approval</button>
+        </form>
+    </section>
+    <section class="panel"><h2>Approval queue & history</h2>
+        <table class="table">
+            <tr>
+                <th>Asset ID</th>
+                <th>Reason</th>
+                <th>Method</th>
+                <th>Date</th>
+                <th>Recovery</th>
+                <th>Status</th>
+                <th>Decision</th>
+            </tr>
+            <tr th:each="d:${disposals}">
+                <td th:text="${d.assetId}"></td>
+                <td th:text="${d.reason}"></td>
+                <td th:text="${d.method}"></td>
+                <td th:text="${d.disposalDate}"></td>
+                <td th:text="${d.recoveryValue}"></td>
+                <td th:text="${d.status}"></td>
+                <td th:if="${d.status=='PENDING' and canDecideDisposal}">
+                    <form class="d-flex gap-1" method="post" th:action="@{/disposals/{id}/decision(id=${d.id})}"><input
+                            th:name="${_csrf.parameterName}" th:value="${_csrf.token}" type="hidden">
+                        <button class="btn btn-sm btn-success" name="approve" value="true">Approve</button>
+                        <button class="btn btn-sm btn-outline-danger" name="approve" value="false">Reject</button>
+                    </form>
+                </td>
+                <td th:text="${d.approvedBy}" th:unless="${d.status=='PENDING' and canDecideDisposal}"></td>
+            </tr>
+        </table>
+    </section>
+</main>
+</body>
+</html>

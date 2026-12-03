@@ -1,0 +1,44 @@
+<!doctype html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="utf-8">
+    <meta content="width=device-width,initial-scale=1" name="viewport">
+    <title>Notifications & audit · Webkorps AssetSphere</title>
+    <link rel="stylesheet" th:href="@{/css/app.css}">
+</head>
+<body>
+<div th:replace="~{fragments/nav :: sidebar}"></div>
+<main class="main">
+    <header class="top"><span>GOVERNANCE</span></header>
+    <h1>Notifications & audit trail</h1>
+    <section class="panel"><h2>Expiry notifications</h2>
+        <p class="muted">Warranty and license reminders are generated each morning for expiries within 30 days.</p>
+        <div class="historyrow" th:each="n:${notifications}"><span th:text="${n.message}"></span><small
+                th:text="${n.createdAt}"></small>
+            <form method="post" th:action="@{/notifications/{id}/read(id=${n.id})}" th:if="${!n.readFlag}"><input
+                    th:name="${_csrf.parameterName}" th:value="${_csrf.token}" type="hidden">
+                <button class="btn btn-sm btn-outline-secondary">Mark read</button>
+            </form>
+            <span class="badge text-bg-light" th:if="${n.readFlag}">Read</span></div>
+        <p class="muted" th:if="${#lists.isEmpty(notifications)}">No current notifications.</p></section>
+    <section class="panel"><h2>Audit log</h2>
+        <table class="table">
+            <tr>
+                <th>Time</th>
+                <th>User</th>
+                <th>Action</th>
+                <th>Record type</th>
+                <th>Record ID</th>
+            </tr>
+            <tr th:each="l:${logs}">
+                <td th:text="${l.createdAt}"></td>
+                <td th:text="${l.username}"></td>
+                <td th:text="${l.action}"></td>
+                <td th:text="${l.entityType}"></td>
+                <td th:text="${l.entityId}"></td>
+            </tr>
+        </table>
+    </section>
+</main>
+</body>
+</html>

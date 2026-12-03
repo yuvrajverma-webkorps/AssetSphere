@@ -1,0 +1,42 @@
+<!doctype html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="utf-8">
+    <meta content="width=device-width,initial-scale=1" name="viewport">
+    <title>My assets · Webkorps AssetSphere</title>
+    <link rel="stylesheet" th:href="@{/css/app.css}">
+</head>
+<body>
+<div th:replace="~{fragments/nav :: sidebar}"></div>
+<main class="main">
+    <header class="top"><span>EMPLOYEE SELF SERVICE</span></header>
+    <h1>My assigned assets</h1>
+    <p class="muted">Your current assignments and personal asset history.</p>
+    <section class="panel table-responsive">
+        <table class="table">
+            <tr>
+                <th>Asset</th>
+                <th>Employee ID</th>
+                <th>Assigned</th>
+                <th>Expected return</th>
+                <th>Returned</th>
+                <th>Condition</th>
+                <th>State</th>
+            </tr>
+            <tr th:each="a:${allocations}">
+                <td><a th:href="@{/assets/{id}(id=${a.assetId})}" th:text="${assetLabels[a.assetId]}"></a></td>
+                <td th:text="${a.employeeId}"></td>
+                <td th:text="${a.allocationDate}"></td>
+                <td th:text="${a.expectedReturnDate}"></td>
+                <td th:text="${a.actualReturnDate}"></td>
+                <td th:text="${a.returnCondition}"></td>
+                <td th:text="${a.active?'Assigned':'Returned'}"></td>
+            </tr>
+            <tr th:if="${#lists.isEmpty(allocations)}">
+                <td class="muted" colspan="7">No personal assignment history is available for your account.</td>
+            </tr>
+        </table>
+    </section>
+</main>
+</body>
+</html>

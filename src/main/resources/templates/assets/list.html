@@ -1,0 +1,56 @@
+<!doctype html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="utf-8">
+    <meta content="width=device-width,initial-scale=1" name="viewport">
+    <title>Asset inventory · Webkorps AssetSphere</title>
+    <link rel="stylesheet" th:href="@{/css/app.css}">
+</head>
+<body>
+<div th:replace="~{fragments/nav :: sidebar}"></div>
+<main class="main">
+    <header class="top"><span>INVENTORY</span><a class="btn btn-primary" href="/assets/new">+ Add asset</a></header>
+    <h1>Asset inventory</h1>
+    <p class="muted">Search, review, and manage tracked equipment.</p>
+    <form class="filter" method="get"><input class="form-control" name="q" placeholder="Search name or asset tag"
+                                             th:value="${q}"><select class="form-select" name="status">
+        <option value="">All statuses</option>
+        <option th:each="s:${statuses}" th:selected="${s==status}" th:text="${s}" th:value="${s}"></option>
+    </select>
+        <button class="btn btn-outline-primary">Filter</button>
+        <a class="btn btn-outline-secondary" href="/export/assets.csv">Export CSV</a></form>
+    <section class="panel table-responsive">
+        <table class="table align-middle">
+            <thead>
+            <tr>
+                <th>Asset tag</th>
+                <th>Name</th>
+                <th>Category</th>
+                <th>Location</th>
+                <th>Status</th>
+                <th>Value</th>
+            </tr>
+            </thead>
+            <tbody>
+            <tr th:each="a:${assets.content}">
+                <td><a th:href="@{/assets/{id}(id=${a.id})}" th:text="${a.assetTag}"></a></td>
+                <td th:text="${a.name}"></td>
+                <td th:text="${a.category}"></td>
+                <td th:text="${a.location}"></td>
+                <td><span class="badge text-bg-light" th:text="${a.status}"></span></td>
+                <td th:text="${'$'+a.purchasePrice}"></td>
+            </tr>
+            <tr th:if="${assets.empty}">
+                <td class="muted" colspan="6">No matching assets found.</td>
+            </tr>
+            </tbody>
+        </table>
+        <nav class="d-flex gap-2"><a th:href="@{/assets(page=${assets.number-1},q=${q},status=${status})}"
+                                     th:if="${assets.hasPrevious()}">←
+            Previous</a><span th:text="|Page ${assets.number+1} of ${assets.totalPages}|"></span><a
+                th:href="@{/assets(page=${assets.number+1},q=${q},status=${status})}" th:if="${assets.hasNext()}">Next
+            →</a></nav>
+    </section>
+</main>
+</body>
+</html>

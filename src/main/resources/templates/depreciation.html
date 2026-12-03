@@ -1,0 +1,50 @@
+<!doctype html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="utf-8">
+    <meta content="width=device-width,initial-scale=1" name="viewport">
+    <title>Depreciation · Webkorps AssetSphere</title>
+    <link rel="stylesheet" th:href="@{/css/app.css}">
+</head>
+<body>
+<div th:replace="~{fragments/nav :: sidebar}"></div>
+<main class="main">
+    <header class="top"><span>FINANCE</span><a class="btn btn-outline-primary" href="/export/depreciation.pdf">Export
+        PDF</a></header>
+    <h1>Depreciation</h1>
+    <p class="muted">Straight-line method; yearly convention uses complete elapsed years, with no monthly proration.
+        Book value is floored at residual value.</p>
+    <section class="panel table-responsive">
+        <table class="table">
+            <tr>
+                <th>Asset</th>
+                <th>Cost</th>
+                <th>Life</th>
+                <th>Residual</th>
+                <th>Current book value</th>
+                <th>Configure</th>
+            </tr>
+            <tr th:each="v:${values}">
+                <td th:text="${v.asset.assetTag+' · '+v.asset.name}"></td>
+                <td th:text="${v.asset.purchasePrice}"></td>
+                <td th:text="${v.asset.usefulLifeYears+' years'}"></td>
+                <td th:text="${v.asset.residualValue}"></td>
+                <td th:text="${v.bookValue}"></td>
+                <td>
+                    <form class="d-flex gap-1" method="post" th:action="@{/assets/{id}/depreciation(id=${v.asset.id})}">
+                        <input th:name="${_csrf.parameterName}" th:value="${_csrf.token}" type="hidden"><input
+                            aria-label="Useful life years" class="form-control form-control-sm" min="1"
+                            name="usefulLifeYears"
+                            th:value="${v.asset.usefulLifeYears}" type="number"><input
+                            aria-label="Residual value" class="form-control form-control-sm" min="0"
+                            name="residualValue" step="0.01"
+                            th:value="${v.asset.residualValue}" type="number">
+                        <button class="btn btn-sm btn-primary">Save</button>
+                    </form>
+                </td>
+            </tr>
+        </table>
+    </section>
+</main>
+</body>
+</html>

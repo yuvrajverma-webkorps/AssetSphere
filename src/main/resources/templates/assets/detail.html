@@ -1,0 +1,51 @@
+<!doctype html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="utf-8">
+    <meta content="width=device-width,initial-scale=1" name="viewport">
+    <title th:text="${asset.assetTag}+' · Webkorps AssetSphere'"></title>
+    <link rel="stylesheet" th:href="@{/css/app.css}">
+</head>
+<body>
+<div th:replace="~{fragments/nav :: sidebar}"></div>
+<main class="main">
+    <header class="top"><a href="/assets">← Inventory</a>
+        <div class="d-flex align-items-center gap-3"><span th:text="${asset.status}"></span>
+            <form method="post" onsubmit="return confirm('Retire this asset?')"
+                  th:action="@{/assets/{id}/retire(id=${asset.id})}" th:if="${asset.status.name()=='AVAILABLE'}"><input
+                    th:name="${_csrf.parameterName}"
+                    th:value="${_csrf.token}"
+                    type="hidden">
+                <button class="btn btn-sm btn-outline-danger">Retire asset</button>
+            </form>
+        </div>
+    </header>
+    <h1 th:text="${asset.name}"></h1>
+    <p class="muted" th:text="${asset.assetTag+' · '+asset.category}"></p>
+    <section class="panel formgrid">
+        <div><small>Brand / model</small>
+            <p th:text="${asset.brand+' '+asset.model}"></p></div>
+        <div><small>Serial number</small>
+            <p th:text="${asset.serialNumber}"></p></div>
+        <div><small>Location</small>
+            <p th:text="${asset.location}"></p></div>
+        <div><small>Vendor</small>
+            <p th:text="${asset.vendor}"></p></div>
+        <div><small>Purchase date</small>
+            <p th:text="${asset.purchaseDate}"></p></div>
+        <div><small>Purchase price</small>
+            <p th:text="${asset.purchasePrice}"></p></div>
+        <div><small>Warranty end</small>
+            <p th:text="${asset.warrantyEnd}"></p></div>
+        <div><small>AMC provider / contract</small>
+            <p th:text="${asset.amcProvider+' · '+asset.amcContract}"></p></div>
+        <div><small>AMC end</small>
+            <p th:text="${asset.amcEnd}"></p></div>
+    </section>
+    <section class="panel"><h2>Lifecycle history</h2>
+        <div class="historyrow" th:each="h:${history}"><b th:text="${h.action}"></b><span th:text="${h.details}"></span><small
+                th:text="${h.occurredAt}"></small></div>
+        <p class="muted" th:if="${#lists.isEmpty(history)}">No lifecycle events recorded.</p></section>
+</main>
+</body>
+</html>

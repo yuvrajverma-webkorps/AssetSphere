@@ -1,0 +1,67 @@
+<!doctype html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="utf-8">
+    <meta content="width=device-width,initial-scale=1" name="viewport">
+    <title>Overview · Webkorps AssetSphere</title>
+    <link rel="stylesheet" th:href="@{/css/app.css}">
+</head>
+<body>
+<div th:replace="~{fragments/nav :: sidebar}"></div>
+<main class="main">
+    <header class="top">
+        <div><span class="eyebrow">WEBKORPS · ASSET OPERATIONS</span>
+            <h1>Good day</h1></div>
+        <div class="top-actions"><span class="user-avatar">WK</span><span class="user-label">Your workspace</span></div>
+    </header>
+    <div class="alert alert-success" th:if="${welcome}" th:text="${welcome}"></div>
+    <p class="page-intro">A clear, current view of your organization's technology estate.</p>
+    <section class="cards">
+        <article><span>Total assets</span><strong th:text="${stats.total}">0</strong><small class="card-note">Tracked in
+            inventory</small></article>
+        <article><span>Available</span><strong th:text="${stats.available}">0</strong><small class="card-note">Ready to
+            assign</small></article>
+        <article><span>Allocated</span><strong th:text="${stats.allocated}">0</strong><small class="card-note">Currently
+            with employees</small></article>
+        <article><span>In maintenance</span><strong th:text="${stats.under_maintenance}">0</strong><small
+                class="card-note">Service in progress</small></article>
+    </section>
+    <section class="panel">
+        <div class="panelhead">
+            <div><h2 th:text="${canManage?'Recent allocations':'Your recent asset history'}">Recent allocations</h2>
+                <p class="muted">The latest changes across your equipment records.</p></div>
+            <a href="/allocations" th:if="${canManage}">View allocations <span>→</span></a><a href="/my-assets"
+                                                                                              th:unless="${canManage}">View
+            my
+            assets <span>→</span></a></div>
+        <div class="table-responsive">
+            <table class="table">
+                <thead>
+                <tr>
+                    <th>Employee</th>
+                    <th>Asset ID</th>
+                    <th>Date</th>
+                    <th>Status</th>
+                </tr>
+                </thead>
+                <tbody>
+                <tr th:each="a:${recent}">
+                    <td th:text="${a.employeeName}"></td>
+                    <td th:text="${a.assetId}"></td>
+                    <td th:text="${a.allocationDate}"></td>
+                    <td><span th:class="${a.active?'status status-active':'status status-muted'}"
+                              th:text="${a.active?'Assigned':'Returned'}"></span></td>
+                </tr>
+                <tr th:if="${#lists.isEmpty(recent)}">
+                    <td class="empty-state" colspan="4">No allocations have been recorded yet.</td>
+                </tr>
+                </tbody>
+            </table>
+        </div>
+    </section>
+    <div class="dashboard-footer"><span>◈</span> Webkorps AssetSphere <span>·</span> A dependable view of your IT
+        estate.
+    </div>
+</main>
+</body>
+</html>

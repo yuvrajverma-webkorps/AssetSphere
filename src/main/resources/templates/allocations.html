@@ -1,0 +1,72 @@
+<!doctype html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="utf-8">
+    <meta content="width=device-width,initial-scale=1" name="viewport">
+    <title>Allocations · Webkorps AssetSphere</title>
+    <link rel="stylesheet" th:href="@{/css/app.css}">
+</head>
+<body>
+<div th:replace="~{fragments/nav :: sidebar}"></div>
+<main class="main">
+    <header class="top"><span>ASSET LIFECYCLE</span></header>
+    <h1>Allocations & returns</h1>
+    <p class="muted">Assign available equipment to active employees and record returns with their condition.</p>
+    <div class="alert alert-success" th:if="${message}" th:text="${message}"></div>
+    <div class="alert alert-warning" th:if="${error}" th:text="${error}"></div>
+    <section class="panel"><h2>Assign an asset</h2>
+        <form class="filter" method="post" th:action="@{/allocations}" th:object="${allocation}"><input
+                th:name="${_csrf.parameterName}"
+                th:value="${_csrf.token}"
+                type="hidden"><select
+                class="form-select" required th:field="*{assetId}">
+            <option value="">Choose available asset</option>
+            <option th:each="a:${available}" th:text="${a.assetTag+' · '+a.name}" th:value="${a.id}"></option>
+        </select><select class="form-select" required th:field="*{employeeId}">
+            <option value="">Choose active employee</option>
+            <option th:each="e:${employees}" th:text="${e.employeeNumber+' · '+e.fullName}"
+                    th:value="${e.employeeNumber}"></option>
+        </select><input class="form-control" th:field="*{expectedReturnDate}" title="Expected return date" type="date">
+            <button class="btn btn-primary">Assign</button>
+        </form>
+    </section>
+    <section class="panel"><h2>Allocation history</h2>
+        <div class="table-responsive">
+            <table class="table">
+                <thead>
+                <tr>
+                    <th>Employee</th>
+                    <th>Asset ID</th>
+                    <th>Assigned</th>
+                    <th>Expected return</th>
+                    <th>Status / action</th>
+                </tr>
+                </thead>
+                <tbody>
+                <tr th:each="a:${allocations}">
+                    <td th:text="${a.employeeName}"></td>
+                    <td th:text="${a.assetId}"></td>
+                    <td th:text="${a.allocationDate}"></td>
+                    <td th:text="${a.expectedReturnDate}"></td>
+                    <td><span th:if="${!a.active}">Returned · <span th:text="${a.returnCondition}"></span></span>
+                        <form class="returnform" method="post" th:action="@{/allocations/{id}/return(id=${a.id})}"
+                              th:if="${a.active}"><input th:name="${_csrf.parameterName}" th:value="${_csrf.token}"
+                                                         type="hidden"><select class="form-select form-select-sm"
+                                                                               name="condition">
+                            <option value="GOOD">Good</option>
+                            <option value="DAMAGED">Damaged</option>
+                        </select><input class="form-control form-control-sm" name="remarks" placeholder="Remarks">
+                            <button class="btn btn-sm btn-outline-primary">Record return</button>
+                        </form>
+                    </td>
+                </tr>
+                <tr th:if="${#lists.isEmpty(allocations)}">
+                    <td class="muted" colspan="5">No allocation history yet.</td>
+                </tr>
+                </tbody>
+            </table>
+        </div>
+    </section>
+</main>
+</body>
+</html>

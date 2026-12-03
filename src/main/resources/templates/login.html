@@ -1,0 +1,41 @@
+<!doctype html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="utf-8">
+    <meta content="width=device-width,initial-scale=1" name="viewport">
+    <title>Sign in · Webkorps AssetSphere</title>
+    <link rel="stylesheet" th:href="@{/css/app.css}">
+</head>
+<body class="auth-page">
+<section class="auth-story"><a class="wordmark" href="/login"><span class="logo-mark">W</span><span>WEBKORPS</span></a>
+    <div class="story-copy"><span class="eyebrow">WORKPLACE TECHNOLOGY, IN ORDER</span>
+        <h1>Every asset.<br><em>Accounted for.</em></h1>
+        <p>One clear view of your equipment, people and operations.</p>
+        <div class="story-art"><span class="orbit orbit-one"></span><span class="orbit orbit-two"></span><span
+                class="art-core">W</span><span class="art-card card-a">IT inventory <b>Live</b></span><span
+                class="art-card card-b">Asset health <b>98%</b></span></div>
+    </div>
+    <small class="auth-foot">Webkorps · Webkorps AssetSphere</small></section>
+<section class="auth-form-side">
+    <form class="auth-form" id="loginForm"><span class="eyebrow">YOUR WORKSPACE</span>
+        <h2>Welcome back</h2>
+        <p class="subcopy">Sign in to continue to AssetSphere.</p>
+        <div class="alert alert-danger" hidden id="loginError"></div>
+        <label>Username<input autocomplete="username" autofocus class="control" name="username"
+                              placeholder="Your username"
+                              required></label><label>Password<input autocomplete="current-password" class="control"
+                                                                     name="password"
+                                                                     placeholder="Your password"
+                                                                     required
+                                                                     type="password"></label><input
+                th:name="${_csrf.parameterName}" th:value="${_csrf.token}" type="hidden">
+        <button class="button button-primary button-wide">Sign in <span>→</span></button>
+        <p class="auth-switch">New to Webkorps AssetSphere? <a href="/register">Create an account</a></p>
+        <div class="secure-note"><span>◈</span> Secure, role-based access to your company's assets.</div>
+    </form>
+</section>
+<script defer src="/js/api.js"></script>
+<script defer src="/js/app.js"></script>
+</body>
+</html>
+
