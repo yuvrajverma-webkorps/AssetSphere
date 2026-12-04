@@ -19,8 +19,17 @@ pipeline {
         sh 'mvn -B clean verify'
       }
     }
-    stage('Build image') { steps { sh 'docker build -t assetsphere:$BUILD_NUMBER .' } }
-    stage('Publish') { when { branch 'main' } steps { echo 'Configure registry credentials and push policy for your environment.' } }
+    stage('Build image') {
+      steps {
+        sh 'docker build -t assetsphere:$BUILD_NUMBER .'
+      }
+    }
+    stage('Publish') {
+      when { branch 'main' }
+      steps {
+         echo 'Configure registry credentials and push policy for your environment.'
+      }
+    }
   }
   post {
     always {
